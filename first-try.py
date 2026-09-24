@@ -29,11 +29,17 @@ def howFarAway (coordinates):
     y = specialLineEQ(m,w, coordinates[0])
     return y - coordinates[1]
 
-def calcError(points):
+def captureErrors(points):
     rawErrors = []
     for point in points:
         rawErrors.append(howFarAway(point))
     return rawErrors
+
+def procError(errors : list[int | float]):
+    totalErrorVal = 0
+    for _, error in enumerate(errors):
+        totalErrorVal += abs(error) * abs(error)
+    return totalErrorVal/len(errors)
 
 def makeCoordinates():
     collect = []
@@ -41,5 +47,61 @@ def makeCoordinates():
         collect.append([x[ind], y [ind]])
     return collect
 
-print(makeCoordinates())
-print(calcError(makeCoordinates()))
+
+print(procError(captureErrors(makeCoordinates())))
+
+# ── Newton's Method optimizer ─────────────────────────────────────────────────
+# MSE = (1/n) * sum((m*x_i + w - y_i)^2)
+#
+# Gradient (1st derivatives):
+#   dMSE/dm = (2/n) * sum(error_i * x_i)
+#   dMSE/dw = (2/n) * sum(error_i)
+#
+# Hessian (2nd derivatives) — constant for quadratic MSE:
+#   d²MSE/dm²   = (2/n) * sum(x_i²)
+#   d²MSE/dw²   = 2
+#   d²MSE/dm dw = (2/n) * sum(x_i)
+#
+# Newton step: [m, w] -= H⁻¹ @ gradient
+# Because MSE is quadratic, this converges in ONE step.
+
+def computeGradient(points, m, w):
+    n = len(points)
+    dL_dm = 0.0
+    dL_dw = 0.0
+    for x_i, y_i in points:
+        error = (m * x_i + w) - y_i   # raw error for this point
+        dL_dm += error * x_i
+        dL_dw += error
+    return (2/n) * dL_dm, (2/n) * dL_dw
+
+def computeHessian(points):
+    n = len(points)
+    h_mm   = (2/n) * sum(x_i**2 for x_i, _ in points)
+    h_ww   = 2.0
+    h_mw   = (2/n) * sum(x_i for x_i, _ in points)   # off-diagonal (same both ways)
+    return h_mm, h_ww, h_mw
+
+def invert2x2(h_mm, h_ww, h_mw):
+    # H = [[h_mm, h_mw], [h_mw, h_ww]]
+    det = h_mm * h_ww - h_mw ** 2
+    # H⁻¹ = (1/det) * [[h_ww, -h_mw], [-h_mw, h_mm]]
+    return h_ww/det, h_mm/det, -h_mw/det   # inv_mm, inv_ww, inv_mw
+
+def newtonStep(points, m, w):
+    gm, gw         = computeGradient(points, m, w)
+    h_mm, h_ww, h_mw = computeHessian(points)
+    inv_mm, inv_ww, inv_mw = invert2x2(h_mm, h_ww, h_mw)
+
+    # H⁻¹ @ [gm, gw]
+    delta_m = inv_mm * gm + inv_mw * gw
+    delta_w = inv_mw * gm + inv_ww * gw
+
+    new_m = m - delta_m   # updated slope
+    new_w = w - delta_w   # updated y-intercept
+    return new_m, new_w
+# ──────────────────────────────────────────────────────────────────────────────
+
+
+points = makeCoordinates()
+print(newtonStep(points, m, w))
