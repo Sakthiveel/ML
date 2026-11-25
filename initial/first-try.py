@@ -15,7 +15,7 @@ def howFarAway(coordinates):
 
 def captureErrors(points):
     rawErrors = []
-    for point in points:
+    for point iverticaln points:
         rawErrors.append(howFarAway(point))
     return rawErrors
 

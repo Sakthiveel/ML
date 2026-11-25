@@ -1,0 +1,11 @@
+Here I will write it down what to get clarity of thinkings.
+
+As per my last memory to recall is that we need to find the equation which predicts the new input's answer. 
+For example, if we have a obesity data of people weight and given their age. Ask us to build a model to predict the age of new people.
+Somehow based on the info existing information itself we should be able to make the prediction. 
+Anyway, in real world cases, there would be so many parameters to consider. Just for simplicity let's consider only one parameter.
+
+
+What I have stated here is actually one parameter. Well that's unclear to me. Anyway that doesn't matter right now. Let's keep on moving Forward.
+
+
