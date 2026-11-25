@@ -1,160 +1,199 @@
-import random
+input_values = [1.0, 2.0, 3.0, 4.0, 5.0]
+observed_outputs = [2.2, 3.8, 6.1, 7.9, 10.2]
 
-x = [1.0, 2.0, 3.0, 4.0, 5.0]
-y = [2.2, 3.8, 6.1, 7.9, 10.2]
-
-w = 3
-m = 2
-
-def specialLineEQ(m, w, x):  # y = mx + b
-    return (m * x) + w
-
-def howFarAway(coordinates):
-    predicted = specialLineEQ(m, w, coordinates[0])
-    return predicted - coordinates[1]
-
-def captureErrors(points):
-    rawErrors = []
-    for point iverticaln points:
-        rawErrors.append(howFarAway(point))
-    return rawErrors
-
-def procError(errors: list[int | float]):
-    totalErrorVal = 0
-    for _, error in enumerate(errors):
-        totalErrorVal += abs(error) * abs(error)
-    return totalErrorVal / len(errors)
-
-def makeCoordinates():
-    collect = []
-    for ind, point in enumerate(x):
-        collect.append([x[ind], y[ind]])
-    return collect
+initial_intercept = 3
+initial_slope = 2
 
 
-# -- Optimizer -----------------------------------------------------------------
-# A single class that bundles all optimization techniques.
-# Initialize with your data points and starting guesses for m and w, then
-# call whichever algorithm you want.
+def predict_output(slope, intercept, input_value):
+    # Predicted output = slope * input + intercept (the line equation y = mx + b).
+    return (slope * input_value) + intercept
+
+
+def calculate_prediction_error(data_point):
+    predicted_output = predict_output(initial_slope, initial_intercept, data_point[0])
+    return predicted_output - data_point[1]
+
+
+def collect_prediction_errors(data_points):
+    prediction_errors = []
+    for data_point in data_points:
+        prediction_errors.append(calculate_prediction_error(data_point))
+    return prediction_errors
+
+
+def calculate_mean_squared_error(prediction_errors: list[int | float]):
+    sum_of_squared_errors = 0
+    for prediction_error in prediction_errors:
+        sum_of_squared_errors += abs(prediction_error) * abs(prediction_error)
+    return sum_of_squared_errors / len(prediction_errors)
+
+
+def pair_inputs_with_observed_outputs():
+    data_points = []
+    for sample_index, input_value in enumerate(input_values):
+        data_points.append([input_value, observed_outputs[sample_index]])
+    return data_points
+
+
+# -- Linear regression optimizer ----------------------------------------------
+# Each data point is [input_value, observed_output].
+# Start with guesses for the slope and intercept, then choose an optimizer.
 #
-# MSE loss = (1/n) * sum((m*x_i + w - y_i)^2)
+# MSE loss = average of (slope * input_value + intercept - observed_output)^2.
 #
 # Usage:
-#   opt = Optimizer(points, m=2, w=3)
-#   m, w = opt.newton()
-#   m, w = opt.gradient_descent(lr=0.01, epochs=1000)
+#   optimizer = LinearRegressionOptimizer(data_points, initial_slope=2, initial_intercept=3)
+#   fitted_slope, fitted_intercept = optimizer.newton()
+#   fitted_slope, fitted_intercept = optimizer.gradient_descent(
+#       learning_rate=0.01, number_of_steps=1000
+#   )
 # ------------------------------------------------------------------------------
 
-class Optimizer:
-    def __init__(self, points: list, m: float, w: float):
-        self.points = points   # list of [x_i, y_i]
-        self.m = m             # slope (initial guess)
-        self.w = w             # y-intercept (initial guess)
+
+class LinearRegressionOptimizer:
+    def __init__(self, data_points: list, initial_slope: float, initial_intercept: float):
+        self.data_points = data_points
+        self.slope = initial_slope
+        self.intercept = initial_intercept
 
     # -- shared helpers --------------------------------------------------------
 
-    def _mse(self, m, w) -> float:
-        """Mean Squared Error for a given m and w."""
-        n = len(self.points)
-        total = sum((m * x_i + w - y_i) ** 2 for x_i, y_i in self.points)
-        return total / n
+    def _calculate_mean_squared_error(self, slope, intercept) -> float:
+        """Measure the loss for the supplied slope and intercept."""
+        number_of_samples = len(self.data_points)
+        sum_of_squared_errors = sum(
+            (slope * input_value + intercept - observed_output) ** 2
+            for input_value, observed_output in self.data_points
+        )
+        return sum_of_squared_errors / number_of_samples
 
-    def _gradient(self, m, w) -> tuple:
+    def _calculate_loss_gradients(self, slope, intercept) -> tuple:
         """
-        First-order partial derivatives of MSE.
-          dMSE/dm = (2/n) * sum(error_i * x_i)
-          dMSE/dw = (2/n) * sum(error_i)
-        Returns (dL_dm, dL_dw).
-        """
-        n = len(self.points)
-        dL_dm = 0.0
-        dL_dw = 0.0
-        for x_i, y_i in self.points:
-            error = (m * x_i + w) - y_i
-            dL_dm += error * x_i
-            dL_dw += error
-        return (2 / n) * dL_dm, (2 / n) * dL_dw
+        First-order partial derivatives of the mean squared error.
 
-    def _hessian(self) -> tuple:
+        slope_gradient = (2 / number_of_samples) * sum(error * input_value)
+        intercept_gradient = (2 / number_of_samples) * sum(error)
+
+        Returns (slope_gradient, intercept_gradient).
         """
-        Second-order partial derivatives of MSE (constant for quadratic loss).
-          d2MSE/dm2   = (2/n) * sum(x_i^2)
-          d2MSE/dw2   = 2
-          d2MSE/dmdw  = (2/n) * sum(x_i)   <- off-diagonal, symmetric
-        Returns (h_mm, h_ww, h_mw).
+        number_of_samples = len(self.data_points)
+        sum_of_error_times_input = 0.0
+        sum_of_errors = 0.0
+        for input_value, observed_output in self.data_points:
+            prediction_error = (slope * input_value + intercept) - observed_output
+            sum_of_error_times_input += prediction_error * input_value
+            sum_of_errors += prediction_error
+        return (
+            (2 / number_of_samples) * sum_of_error_times_input,
+            (2 / number_of_samples) * sum_of_errors,
+        )
+
+    def _calculate_hessian(self) -> tuple:
         """
-        n = len(self.points)
-        h_mm = (2 / n) * sum(x_i ** 2 for x_i, _ in self.points)
-        h_ww = 2.0
-        h_mw = (2 / n) * sum(x_i for x_i, _ in self.points)
-        return h_mm, h_ww, h_mw
+        The Hessian contains the loss's second-order partial derivatives.
+        They are constant for this quadratic loss.
+
+        slope_curvature: derivative twice with respect to slope.
+        intercept_curvature: derivative twice with respect to intercept.
+        mixed_curvature: derivative with respect to slope and intercept.
+
+        Hessian = [[slope_curvature, mixed_curvature],
+                   [mixed_curvature, intercept_curvature]]
+        """
+        number_of_samples = len(self.data_points)
+        slope_curvature = (2 / number_of_samples) * sum(
+            input_value ** 2 for input_value, _ in self.data_points
+        )
+        intercept_curvature = 2.0
+        mixed_curvature = (2 / number_of_samples) * sum(
+            input_value for input_value, _ in self.data_points
+        )
+        return slope_curvature, intercept_curvature, mixed_curvature
 
     @staticmethod
-    def _invert_2x2(h_mm, h_ww, h_mw) -> tuple:
+    def _invert_hessian(slope_curvature, intercept_curvature, mixed_curvature) -> tuple:
         """
-        Analytically inverts the 2x2 symmetric Hessian:
-          H     = [[h_mm, h_mw],
-                   [h_mw, h_ww]]
-          H^-1  = (1/det) * [[h_ww, -h_mw],
-                              [-h_mw, h_mm]]
-        Returns (inv_mm, inv_ww, inv_mw).
+        Invert the symmetric 2x2 Hessian matrix.
+
+        inverse = (1 / determinant) * [[intercept_curvature, -mixed_curvature],
+                                      [-mixed_curvature, slope_curvature]]
+
+        Returns the slope diagonal, intercept diagonal, and shared off-diagonal
+        entries of that inverse matrix.
         """
-        det = h_mm * h_ww - h_mw ** 2
-        return h_ww / det, h_mm / det, -h_mw / det
+        determinant = slope_curvature * intercept_curvature - mixed_curvature ** 2
+        return (
+            intercept_curvature / determinant,
+            slope_curvature / determinant,
+            -mixed_curvature / determinant,
+        )
 
     # -- optimization algorithms -----------------------------------------------
 
     def newton(self) -> tuple:
         """
-        Newton's Method.
-        Uses both gradient (1st derivative) and Hessian (2nd derivative) to
-        jump directly to the minimum. For quadratic MSE this converges in
-        exactly ONE step.
+        Newton's method uses the gradient and the inverse Hessian.
+        For this quadratic loss with an invertible Hessian, one update reaches
+        the minimum in exact arithmetic.
 
-        Update rule:  [m, w] -= H^-1 @ gradient
+        [slope, intercept] -= inverse_hessian @ loss_gradients
         """
-        gm, gw = self._gradient(self.m, self.w)
-        h_mm, h_ww, h_mw = self._hessian()
-        inv_mm, inv_ww, inv_mw = self._invert_2x2(h_mm, h_ww, h_mw)
+        slope_gradient, intercept_gradient = self._calculate_loss_gradients(
+            self.slope, self.intercept
+        )
+        slope_curvature, intercept_curvature, mixed_curvature = self._calculate_hessian()
+        inverse_slope_entry, inverse_intercept_entry, inverse_cross_entry = self._invert_hessian(
+            slope_curvature, intercept_curvature, mixed_curvature
+        )
 
-        # Matrix-vector product: H^-1 @ [gm, gw]
-        delta_m = inv_mm * gm + inv_mw * gw
-        delta_w = inv_mw * gm + inv_ww * gw
+        # Multiply the inverse Hessian by the two loss gradients.
+        slope_adjustment = (
+            inverse_slope_entry * slope_gradient + inverse_cross_entry * intercept_gradient
+        )
+        intercept_adjustment = (
+            inverse_cross_entry * slope_gradient + inverse_intercept_entry * intercept_gradient
+        )
 
-        self.m -= delta_m
-        self.w -= delta_w
-        return self.m, self.w
+        self.slope -= slope_adjustment
+        self.intercept -= intercept_adjustment
+        return self.slope, self.intercept
 
-    def v1_gradient_descent(self, lr: float = 0.01, epochs: int = 1000) -> tuple:
+    def gradient_descent(self, learning_rate: float = 0.01, number_of_steps: int = 1000) -> tuple:
         """
-        Vanilla Gradient Descent.
-        Only uses the gradient (1st derivative). Needs a learning rate and
-        many iterations to converge -- unlike Newton which is one-shot.
-
-        Update rule each step:
-          m -= lr * dMSE/dm
-          w -= lr * dMSE/dw
+        Use first-order derivatives to update the two parameters repeatedly:
+          slope -= learning_rate * slope_gradient
+          intercept -= learning_rate * intercept_gradient
         """
-        m, w = self.m, self.w
-        for epoch in range(epochs):
-            gm, gw = self._gradient(m, w)
-            m -= lr * gm
-            w -= lr * gw
-            if epoch % 100 == 0:
-                print(f"  epoch {epoch:4d}  MSE={self._mse(m, w):.6f}  m={m:.4f}  w={w:.4f}")
-        self.m, self.w = m, w
-        return self.m, self.w
+        slope, intercept = self.slope, self.intercept
+        for step_index in range(number_of_steps):
+            slope_gradient, intercept_gradient = self._calculate_loss_gradients(slope, intercept)
+            slope -= learning_rate * slope_gradient
+            intercept -= learning_rate * intercept_gradient
+            if step_index % 100 == 0:
+                print(
+                    f"  step {step_index:4d}  "
+                    f"MSE={self._calculate_mean_squared_error(slope, intercept):.6f}  "
+                    f"slope={slope:.4f}  intercept={intercept:.4f}"
+                )
+        self.slope, self.intercept = slope, intercept
+        return self.slope, self.intercept
+
 
 # ------------------------------------------------------------------------------
 
+data_points = pair_inputs_with_observed_outputs()
+print(calculate_mean_squared_error(collect_prediction_errors(pair_inputs_with_observed_outputs())))
 
-points = makeCoordinates()
-print(procError(captureErrors(makeCoordinates())))
+# Try Newton's method.
+newton_optimizer = LinearRegressionOptimizer(data_points, initial_slope=2, initial_intercept=3)
+print("Newton ->", newton_optimizer.newton())
 
-# Try Newton's method
-opt = Optimizer(points, m=2, w=3)
-print("Newton ->", opt.newton())
-
-# Try Gradient Descent
-opt2 = Optimizer(points, m=2, w=3)
-print("Gradient Descent ->", opt2.v1_gradient_descent(lr=0.01, epochs=1000))
+# Try gradient descent, starting again from the same initial guesses.
+gradient_descent_optimizer = LinearRegressionOptimizer(
+    data_points, initial_slope=2, initial_intercept=3
+)
+print(
+    "Gradient Descent ->",
+    gradient_descent_optimizer.gradient_descent(learning_rate=0.01, number_of_steps=1000),
+)
