@@ -9,3 +9,9 @@ Anyway, in real world cases, there would be so many parameters to consider. Just
 What I have stated here is actually one parameter. Well that's unclear to me. Anyway that doesn't matter right now. Let's keep on moving Forward.
 
 
+We will start with random equation/line drew across all the data points. 
+Calculate how far off are we from fitting them. 
+I guess calculating how far we are from is the major step here. It's the  error rate calculation. which seems have diff standard methods.
+Based on this error value. we would need to adjust our "Fitting line".
+
+But again how ?

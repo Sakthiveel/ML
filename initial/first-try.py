@@ -1,5 +1,5 @@
 input_values = [1.0, 2.0, 3.0, 4.0, 5.0]
-observed_outputs = [2.2, 3.8, 6.1, 7.9, 10.2]
+observed_outputs = [2.2, 3.8, 6.1, 7.9, 10.2] # what the fuck is observed output. No idea ?
 
 initial_intercept = 3
 initial_slope = 2
