@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fare Lab · See the learning happen</title><link rel="stylesheet" href="/style.css"></head>
+<body>
+<header><a class="brand" href="/">FARE<span>LAB</span></a><span class="header-note">A small experiment in linear regression</span><span class="local">Local · Python + Autograd</span></header>
+<main>
+<div class="intro"><div><p class="eyebrow">FROM A GUESS TO A FITTED LINE</p><h1>See the learning happen.</h1><p class="subtitle">Keep the data fixed. Change the rule. Watch its error change.</p></div><div class="dimension-key"><span><b>Prediction</b> distance + fare <strong>2D</strong></span><span><b>Loss</b> base + rate + error <strong>3D*</strong></span><small>*With two adjustable parameters.</small></div></div>
+<nav id="steps" aria-label="Lesson steps"></nav>
+<div id="error" role="alert" hidden></div>
+<section id="lesson" class="lesson" aria-live="polite"></section>
+
+<section class="workspace">
+<aside class="settings card">
+<div class="card-title"><h2>Your starting guesses</h2><span class="badge">EDITABLE</span></div>
+<p class="small">These numbers describe a rule for <b>all distances</b>, not the fare for one trip.</p>
+<label for="mode">Which rule do you want to fit?</label>
+<select id="mode"><option value="two">Starting charge + price per km</option><option value="one">Price per km only (base fixed at 0)</option></select>
+<div class="field"><label for="base">Base fare <span>₹ · independent of distance</span></label><input id="base" type="number" value="20" min="-100" max="150" step="1"><input id="base-slider" aria-label="Base fare slider" type="range" min="-100" max="150" step="1" value="20"></div>
+<div class="field"><label for="rate">Price per km <span>₹ / km</span></label><input id="rate" type="number" value="5" min="-50" max="100" step="0.5"><input id="rate-slider" aria-label="Price per km slider" type="range" min="-50" max="100" step="0.5" value="5"></div>
+<button class="primary full" id="apply" data-work>Apply guesses & reset</button>
+<p class="small" id="draft-note">Changing a slider starts a fresh run when you release it.</p>
+<hr>
+<label for="learning-rate">Learning rate <span>size of each update</span></label><input id="learning-rate" type="number" min="0.00001" max="1" step="0.005" value="0.01">
+<p class="small">Start with 0.01. A larger value can overshoot. Changing this affects future updates.</p>
+<hr>
+<label for="query-distance">Distance to predict <span>km · input to the model</span></label><input id="query-distance" type="number" min="0" max="30" step="0.5" value="6.5">
+<p class="small">Changing the distance asks a new question. It does not change the learned rule.</p>
+</aside>
+
+<div class="views">
+<section class="equation card"><span class="eyebrow">THE RULE AT THE SELECTED TRAINING STEP</span><div id="equation"></div><div class="metrics"><div><span>Training step</span><strong id="step-value">0</strong></div><div><span>Mean squared error</span><strong id="loss-value">—</strong></div><div><span id="query-label">Fare for 6.5 km</span><strong id="query-value">—</strong></div></div></section>
+<section id="training-controls" class="card training-controls" hidden>
+<div class="card-title"><h2>Train, pause, and replay</h2><span id="run-status" class="badge">READY</span></div>
+<div class="train-controls"><button id="back-step" data-work>Previous update</button><button id="next-step" class="primary" data-work>Next update</button><button id="play" data-work>Auto-play</button><button id="ten" data-work>+10 updates</button><button id="hundred" data-work>+100 updates</button><button id="thousand" data-work>+1000 updates</button></div>
+<div class="replay"><label for="history">Inspect training step <b id="history-label">0 / 0</b></label><input id="history" type="range" min="0" max="0" value="0" step="1"></div>
+</section>
+<div class="chart-grid">
+<section class="card chart-card"><div class="card-title"><h2>The prediction graph</h2><span class="badge">2D</span></div><p class="small">Each dark dot is a recorded trip. The blue line is your current rule.</p><div id="fare-plot" class="plot" aria-label="Distance versus fare graph"></div><p class="chart-foot" id="fare-caption"></p></section>
+<section class="card chart-card"><div class="card-title"><h2 id="cost-title">The loss surface</h2><span id="cost-badge" class="badge">3D</span></div><p class="small" id="cost-description">One point on this surface represents one whole prediction line.</p><div id="cost-placeholder" class="placeholder"><b>Different graph, different axes.</b><p>The fare graph shows trips.<br>The loss graph shows possible rules.</p><p>Step 3 reveals the loss surface after we calculate the errors.</p></div><div id="cost-plot" class="plot" aria-label="Loss surface or loss curve" hidden></div><div id="cost-tools" class="plot-tools" hidden><label for="cost-view">View</label><select id="cost-view"><option value="surface">3D surface</option><option value="contour">Top-down contour</option></select><button id="reset-camera">Reset view</button></div><p class="chart-foot" id="cost-caption"></p></section>
+</div>
+<section id="detail" class="card"></section>
+<section id="training" class="card" hidden>
+<h2>The arithmetic for the selected update</h2>
+<div class="speed-row"><label for="speed">Auto-play interval</label><select id="speed"><option value="1000">1 second</option><option value="500">0.5 seconds</option><option value="2000">2 seconds</option></select><button id="export">Download this run</button></div>
+<p class="small">The slider replays recorded states. “Next update” replays the next state or calculates a new one at the end. Each batch still records every update.</p>
+<div id="update-detail"></div><div id="history-plot" class="history-plot" aria-label="Loss over training updates"></div>
+</section>
+<div class="lesson-bottom"><button id="previous-lesson">Previous lesson</button><span id="lesson-position"></span><button id="next-lesson" class="primary">Continue</button></div>
+</div></section>
+<footer>Eight invented trip records · ordinary linear regression · no hidden training data<br><a href="/model.py" target="_blank">Read the Python calculations</a> · <a href="/README.md" target="_blank">Run guide</a></footer>
+</main><script src="/vendor/plotly.min.js"></script><script src="/app.js"></script>
+</body></html>
