@@ -54,6 +54,11 @@ TRAINING_STEPS = 400
 LEARNING_RATE = 0.03
 
 
+# Revisit later: using a percentage can work; it does not have to be replaced.
+# Adding the same percentage of the original base each year gives a straight line;
+# applying it to the previous year's balance instead gives compound growth.
+# Currently the year is ignored, so training fits one constant prediction.
+# Include elapsed years during training before interpreting the rate as yearly growth.
 def g(base_debt_amount, yearly_rate):
     sum_of_squared_amt = 0
     for _, actual_debt_amount in student_debt:
