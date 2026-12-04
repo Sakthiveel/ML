@@ -1,0 +1,3 @@
+pandas
+openpyxl
+autograd==1.9.1
