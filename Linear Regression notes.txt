@@ -1,0 +1,30 @@
+For your goal, learn **these six ideas**, then move on:
+
+1. **What a linear model predicts**  
+   `prediction = intercept + input × slope`  
+   The input comes from the example. Training adjusts the intercept and slope. With several inputs, each gets its own multiplier.
+
+2. **What training minimizes**  
+   Calculate each prediction’s error, square it, then average. That is the loss. You differentiate **the loss with respect to the parameters**.
+
+3. **How parameters change**  
+   Understand gradient descent’s update:
+   ```text
+   new parameter = old parameter − learning rate × loss derivative
+   ```
+   Calculate all derivatives before changing any parameters. A learning rate that is too large can make training diverge.
+
+4. **What successful training means**  
+   Loss should approach a minimum. It need not reach zero. Correctly minimizing the loss doesn’t prove your prediction rule is suitable.
+
+5. **How to use and assess the trained model**  
+   Keep the learned parameters fixed and supply a new input. Understand **RMSE** as an error measure in the output’s units, and compare predictions against known answers.
+
+6. **Why the loss choice matters**  
+   Squared error gives large mistakes more influence. Absolute error gives them less influence. That’s enough theory from Section 5.3 initially.
+
+**Your next coding task:** take your working taxi example and print its **initial loss, final loss, RMSE, and predictions alongside actual fares**. Then change one recorded fare drastically and observe how the fitted line changes.
+
+For now, defer the convexity proofs, Lipschitz constant, normal-equation derivation, weighted regression, and multi-output implementation. Know that linear Least Squares has a convex loss; you don’t need to reproduce the proof.
+
+After that exercise, **start Chapter 6, Sections 6.1–6.2: two-class classification and logistic regression**. You don’t need to finish every Chapter 5 exercise first.

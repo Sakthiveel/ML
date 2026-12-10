@@ -26,20 +26,20 @@ deliveries = [
 
 # These are invented teaching records. They don’t lie perfectly on one line, so don’t expect zero loss.
 
-TRAINING_LOOP = 3
-LEARNING_RATE = 0.01
+TRAINING_LOOP = 10
+LEARNING_RATE = 0.5
 ### Initial Guess
 
-# handling_fee = 60
+base_fee = 60
 price_per_kg = 55.0
 
 
 ###
 
-def g(price_per_kg): 
+def g(base_fee, price_per_kg): 
     sum_of_sqaured_erros = 0.0
     for [weight_in_kg, actual_delivery_cost] in deliveries:
-        predicted_delivery_cost = weight_in_kg *  price_per_kg
+        predicted_delivery_cost = base_fee + weight_in_kg *  price_per_kg
         error = predicted_delivery_cost - actual_delivery_cost
         sum_of_sqaured_erros += error ** 2
     return sum_of_sqaured_erros/ len(deliveries)

@@ -48,7 +48,7 @@ print(f"Starting loss: {g(base_fare, price_per_km):.6f}")
 for step in range(1, training_steps + 1):
     # Evaluate BOTH derivatives at the same current pair of guesses.
     base_fare_gradient = base_fare_derivative(base_fare, price_per_km)
-    price_per_km_gradient = price_per_km_derivative(base_fare, price_per_km)
+    price_per_km_gradient = price_per_km_derivative(base_fare, price_per_km) ## Could be just also taken into consideration all their second order derivative too.
 
     # Your familiar rule, once for each adjustable number:
     # new value = old value - learning_rate * loss derivative.
