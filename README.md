@@ -1,0 +1,86 @@
+# ML learning playground
+
+Personal exercises for learning machine learning with Python and Autograd.
+Work in WSL at `/home/shakthi/documents/ml`.
+
+## Run your current exercise
+
+```bash
+cd /home/shakthi/documents/ml
+uv run poe start
+```
+
+No manual environment activation is needed. `uv` uses the project's `.venv`.
+The active exercise is selected in **pyproject.toml**:
+
+```toml
+[tool.poe.tasks]
+start = "python exercises/neural_networks/power_plant_network_practice.py"
+```
+
+When you write another script, change that one path and keep running
+`uv run poe start`. Paths are relative to this project root. `poe` is the
+task runner; its tasks are the equivalent of scripts in package.json.
+Extra arguments can be passed after the task name.
+
+## Commands
+
+| Command | Purpose |
+| --- | --- |
+| `uv sync` | Install the locked project and development dependencies |
+| `uv run poe start` | Run the exercise selected in pyproject.toml |
+| `uv run poe format` | Format all Python files with Ruff |
+| `uv run poe format-check` | Check formatting without changing files |
+| `uv run poe simulator` | Start the existing fare simulator |
+| `uv run poe test` | Run the existing simulator tests |
+| `uv add scikit-learn` | Example: add a dependency for digit datasets |
+| `uv run python exercises/optimization/basic_algo.py` | Run a particular file directly |
+
+`pyproject.toml` declares dependencies and tasks. `uv.lock` records exact
+versions; keep both in Git. `.venv` is local and ignored. Existing additional
+packages were preserved during migration; `uv sync --inexact` also keeps
+undeclared packages, while plain `uv sync` matches the declared dependencies.
+
+## Layout
+
+```text
+exercises/
+  optimization/         Gradient descent and Newton exercises
+  linear_regression/    Taxi, rice, student debt, power plant, and other exercises
+  logistic_regression/  Spam classification exercises
+  neural_networks/      Power-plant network and future neural-network exercises
+src/ml_playground/      Shared data/model helpers, installed into .venv
+data/                   Source datasets
+models/                 Saved model parameters
+apps/fare-simulator/    Existing interactive simulator
+notes/                  Learning notes and journal
+archives/               Existing simulator snapshot and retired requirement files
+```
+
+Exercise names use `snake_case.py`. Exercises stay ordinary scripts with lists,
+loops, and comments. Put only reusable helpers in `src/ml_playground` and import
+them with, for example, `from ml_playground.power_plant_data import load_training_data`.
+The shared package is installed in editable mode, so helper edits take effect immediately.
+Dataset/model paths are resolved from the checkout rather than the terminal directory.
+This is a local learning project; the source dataset is not bundled into a wheel.
+
+## Formatting
+
+Ruff uses the settings in pyproject.toml: four-space indentation, double quotes,
+and an 88-character target line length. `uv run poe format` works from the terminal.
+WSL LazyVim uses the project's `.venv/bin/ruff` for Python formatting on save;
+restart Neovim after the setup change. VS Code's WSL window has project settings
+for format on save; install the recommended Python and Ruff extensions there.
+
+## Migration notes
+
+The old `initial/` files were grouped by topic and renamed with underscores.
+`initial/main.py` is now `exercises/optimization/optimization_playground.py`.
+`logistics-regression-algorithm-practice.py` is now
+`exercises/logistic_regression/logistic_regression_autograd.py`.
+The shared power-plant helpers moved to `src/ml_playground/`.
+The old requirements files are retained under `archives/legacy_requirements/`;
+pyproject.toml and uv.lock are now the dependency source of truth.
+Algorithms and unfinished exercises remain as they were, apart from formatting,
+imports, and paths required by the move. The simulator tests do not validate every
+learning exercise. Existing Git history and uncommitted work are retained.
