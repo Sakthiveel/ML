@@ -9,6 +9,7 @@ dependencies = [
     "numpy>=2",
     "openpyxl>=3.1",
     "pandas>=2",
+    "scikit-learn>=1.10.0",
     "sympy>=1.14",
 ]
 
@@ -24,7 +25,7 @@ packages = ["src/ml_playground"]
 
 [tool.poe.tasks]
 # Change only this path when you switch to a different exercise.
-start = "python exercises/neural_networks/power_plant_network_practice.py"
+start = "python exercises/neural_networks/digit_classification.py"
 format = "ruff format ."
 format-check = "ruff format --check ."
 simulator = "python apps/fare-simulator/server.py"

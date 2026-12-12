@@ -15,7 +15,7 @@ The active exercise is selected in **pyproject.toml**:
 
 ```toml
 [tool.poe.tasks]
-start = "python exercises/neural_networks/power_plant_network_practice.py"
+start = "python exercises/neural_networks/digit_classification.py"
 ```
 
 When you write another script, change that one path and keep running
@@ -33,7 +33,7 @@ Extra arguments can be passed after the task name.
 | `uv run poe format-check` | Check formatting without changing files |
 | `uv run poe simulator` | Start the existing fare simulator |
 | `uv run poe test` | Run the existing simulator tests |
-| `uv add scikit-learn` | Example: add a dependency for digit datasets |
+| `uv add package-name` | Add a dependency to the project |
 | `uv run python exercises/optimization/basic_algo.py` | Run a particular file directly |
 
 `pyproject.toml` declares dependencies and tasks. `uv.lock` records exact
@@ -84,3 +84,12 @@ pyproject.toml and uv.lock are now the dependency source of truth.
 Algorithms and unfinished exercises remain as they were, apart from formatting,
 imports, and paths required by the move. The simulator tests do not validate every
 learning exercise. Existing Git history and uncommitted work are retained.
+
+## Current exercise: handwritten 0 or 1
+
+`uv run poe start` runs `exercises/neural_networks/digit_classification.py`.
+The starter loads the digit dataset, reserves test examples, and prints two
+training images plus their pixel values. The network remains yours to implement.
+Read [the problem statement](notes/digit_classification.md) and
+[the dataset notes](data/digits/README.md). Scikit-learn handles only data loading
+and splitting; your neural network will use plain Python and Autograd.
