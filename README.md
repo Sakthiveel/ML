@@ -15,7 +15,7 @@ The active exercise is selected in **pyproject.toml**:
 
 ```toml
 [tool.poe.tasks]
-start = "python exercises/neural_networks/digit_classification.py"
+start = "python exercises/logistic_regression/digit_classification.py"
 ```
 
 When you write another script, change that one path and keep running
@@ -85,11 +85,34 @@ Algorithms and unfinished exercises remain as they were, apart from formatting,
 imports, and paths required by the move. The simulator tests do not validate every
 learning exercise. Existing Git history and uncommitted work are retained.
 
-## Current exercise: handwritten 0 or 1
+## Current exercise: digit logistic regression
 
-`uv run poe start` runs `exercises/neural_networks/digit_classification.py`.
+`uv run poe start` runs `exercises/logistic_regression/digit_classification.py`.
 The starter loads the digit dataset, reserves test examples, and prints two
-training images plus their pixel values. The network remains yours to implement.
+training images plus their pixel values. It then trains your logistic regression model and saves its parameters.
 Read [the problem statement](notes/digit_classification.md) and
 [the dataset notes](data/digits/README.md). Scikit-learn handles only data loading
-and splitting; your neural network will use plain Python and Autograd.
+and splitting; your classifier will use plain Python and Autograd.
+
+## Save and reuse the digit model
+
+`uv run poe start` trains and then saves the 64 weights, base, input scaling,
+and probability convention to `models/digit-logistic-regression.json`.
+A later successful training run replaces that saved model.
+
+```bash
+uv run poe predict                 # all test images
+uv run poe predict --limit 10      # first 10 test images
+uv run poe predict --test-index 5  # inspect one image
+uv run poe predict --image pixels.json
+```
+
+Prediction only loads the saved parameters; it does not retrain or update them.
+By default it evaluates the entire held-out test set, reporting correct/incorrect
+counts, accuracy, and each mistake. `--limit N` tests the first N images.
+`--test-index N` still lets you inspect a single image when needed.
+For your own input, `pixels.json` must contain 64 raw pixel values or eight lists
+of eight values. Use values from 0 to 16, with 0 as background and 16 as the strongest
+stroke. The loader divides them by 16 exactly once, just like the training loader.
+PNG/JPEG resizing and conversion are not part of this command.
+The output reports the probability of digit 1 and the predicted digit (cutoff 0.5).

@@ -1,43 +1,42 @@
-# Practice: distinguish handwritten 0 from handwritten 1
+# Practice: handwritten 0 or 1 with logistic regression
 
 Run `uv run poe start` from `/home/shakthi/documents/ml`.
-Write your code in `exercises/neural_networks/digit_classification.py`.
-The starter currently displays training examples and their pixel values.
+Write your code in `exercises/logistic_regression/digit_classification.py`.
+The starter displays examples; the classifier is yours to write.
 
-## Your inputs
+## The data is already prepared
 
-`training_inputs[0]` is one image: a list of 64 pixel values between 0 and 1.
-`training_labels[0]` is its correct answer: the digit 0 or 1.
-They refer to the same example because their positions match.
-The label is never included among the 64 inputs.
+`training_inputs[0]` contains one image's 64 pixel values, between 0 and 1.
+`training_labels[0]` is its correct digit: 0 or 1.
+Images and labels match by position. The label is not included in the inputs.
+Each image is read left to right, top to bottom into one plain Python list.
+There are 288 training images and 72 separate test images.
 
-An image is just a grid of numbers. Flattening puts its rows into one long list.
-Input positions 0 through 7 are the first row, 8 through 15 are the second row,
-and so on. Pixel positions must keep this same order for every picture.
+## One logistic regression model
 
-## The network you will build
+`64 pixels -> weighted sum + base -> sigmoid -> probability of digit 1`
 
-`64 inputs -> 25 hidden neurons -> 15 hidden neurons -> 1 output neuron`
+Each pixel position gets one weight. The entire model has one base.
+That means 64 weights + 1 base = 65 numbers to learn.
+The same weights and base are used for every image.
 
-Each first-layer neuron sees all 64 pixels. Each second-layer neuron sees all
-25 results from the first layer. The final neuron sees the 15 second-layer results.
-A neuron has one weight per incoming value and one base.
+For example, a final probability of 0.8 means the model assigns an 80% probability
+to digit 1. For evaluation, a probability of at least 0.5 gives predicted label 1;
+otherwise the predicted label is 0.
 
-Use sigmoid after each neuron's weighted sum plus base. Your existing logistic
-regression exercise already contains it; you do not need to derive its mathematics.
-The final output represents the probability of digit 1. For example, 0.8 means
-the model assigns an 80% probability to 1. For evaluation, use 0.5 as the cutoff.
-Train using average log loss on probabilities, not thresholded decisions.
-Autograd will calculate the gradients. Keep your network code as lists and loops.
-
-Use `training_inputs` and `training_labels` to learn. Keep `test_inputs` and
-`test_labels` for checking the completed model, without updating its parameters.
-The full course-sized network can be slow with Python loops and Autograd;
-when first checking training, use a small subset of the training set only.
+Use average log loss and Autograd when you reach training. Keep probabilities
+for the loss calculation; use the cutoff only when checking predicted labels.
+Your existing `logistic_regression_autograd.py` contains sigmoid and log loss
+you can reuse without deriving them again. It runs training when imported, so
+copy the relevant functions rather than importing that exercise.
+Use plain Python lists and loops. Train only on the training set.
 
 ## First step
 
-Create parameters for the first hidden layer: 25 neurons, each with 64 weights
-and one base. Start weights with small random values so neurons differ.
-You can copy the parameter structure from `power_plant_network_practice.py`.
-The neural-network solution has deliberately not been filled in.
+Create a list of 64 floating-point weights and a separate floating-point base.
+Then write `calculate_score(image_inputs, weights, base)` for one image.
+It should multiply each pixel by its matching weight, add those products, and
+add the base. Return that one number. We will add sigmoid after this works.
+
+The neural-network starter remains in `exercises/neural_networks/` for later.
+Its original problem statement is in `notes/digit_neural_network.md`.

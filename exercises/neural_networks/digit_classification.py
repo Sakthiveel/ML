@@ -1,6 +1,7 @@
 """PRACTICE: Is this handwritten digit a 0 or a 1?
 
-Run from the project root: uv run poe start
+Paused exercise. Run from the project root:
+    uv run python exercises/neural_networks/digit_classification.py
 
 INPUT: one image, represented by 64 pixel values between 0.0 and 1.0.
 ANSWER: a separate label, either 0 or 1.
