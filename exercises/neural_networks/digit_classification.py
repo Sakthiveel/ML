@@ -55,9 +55,10 @@ class ImageClassficiationNetwork:
 
     @staticmethod
     def initialize_parameters():
+        # Share one repeatable sequence across all neurons.
+        random_numbers = random.Random(42)
+
         def initial_weights(size):
-            # A fixed seed gives repeatable starting guesses.
-            random_numbers = random.Random(42)  # Just random seed value
             weights = []
             for i in range(size):
                 weights.append(
@@ -69,14 +70,14 @@ class ImageClassficiationNetwork:
             "layer_1": {
                 "neuron_1": {
                     "weights": initial_weights(64), # todo: verify is this correct size
-                    "base": 3,  # todo: no fucking clue in terms of what I need to chose initializing value for base
+                    "base": 3.0,  # todo: no fucking clue in terms of what I need to chose initializing value for base
                 },
-                "neuron_2": {"weights": initial_weights(64), "base": 4},
-                "neuron_3": {"weights": initial_weights(64), "base": 4},
+                "neuron_2": {"weights": initial_weights(64), "base": 4.0},
+                "neuron_3": {"weights": initial_weights(64), "base": 4.0},
             },
             'output_layer':{
                 'weights': initial_weights(3),
-                'base': 12
+                'base': 12.0
             }
         }
 
@@ -137,69 +138,58 @@ class ImageClassficiationNetwork:
 
     @staticmethod
     def calculate_score(parameters, training_input):
-        layer_1_total_score = []
-        for neuron_name in ['neuron_1','neuron_2', 'neuron_3']:
-            neuron_score = 0
-            for index in range(len(parameters['layer_1'][neuron_name]['weights'])):
-                neuron_score += parameters['layer_1'][neuron_name]['weights'][index] * training_input[index] 
-            neuron_score += parameters['layer_1'][neuron_name]['base']
-            layer_1_total_score.append(neuron_score)
-            neuron_score = 0
-        output_layer_score = 0
-        for index in range(len(layer_1_total_score)):
-             output_layer_score += parameters['output_layer']['weights'][index] * layer_1_total_score[index]
-        output_layer_score += parameters['output_layer']['base']
-        return output_layer_score
+        hidden_activations = []
+        for neuron_name in ["neuron_1", "neuron_2", "neuron_3"]:
+            neuron = parameters["layer_1"][neuron_name]
+            hidden_score = ImageClassficiationNetwork.calculate_neuron_output(
+                training_input, neuron
+            )
+            hidden_activations.append(ImageClassficiationNetwork.sigmoid(hidden_score))
 
+        return ImageClassficiationNetwork.calculate_neuron_output(
+            hidden_activations, parameters["output_layer"]
+        )
 
     def start_training(self):
-        for step in range(self.TRAINING_STEPS+1):
-             gradients = self.derivative(self.parameters, self.training_inputs, self.training_labels)
+        for step in range(self.TRAINING_STEPS):
+            gradients = self.derivative(self.parameters, self.training_inputs, self.training_labels)
 
-             updated_parameters = {
-                 'layer_1': {
-                     
-                 },
-                 'output_layer': {
-                     'weights': [],
-                     'base':1
-                 }
-             }
+            updated_parameters = {'layer_1': {}}
 
-             for neuron_name in ['neuron_1', 'neuron_2', 'neuron_3']:
-                 updated_neuron_weights = []
-                 for index in range(len(self.parameters['layer_1'][neuron_name]['weights'])):
-                     current_weight = self.parameters['layer_1'][neuron_name]['weights'][index]
-                     weight_gradient = gradients['layer_1'][neuron_name]['weights'][index]
-                     updated_weight = current_weight - self.LEARNING_RATE * weight_gradient
-                     updated_neuron_weights.append(updated_weight)
-                 current_neuron_base = self.parameters['layer_1'][neuron_name]['base']
-                 base_gradient = gradients['layer_1'][neuron_name]['base']
-                 updated_base = current_neuron_base - self.LEARNING_RATE * base_gradient    
-                 updated_parameters['layer_1'] = {
-                     'weights': updated_neuron_weights,
-                     'base': updated_base
-                 }
+            for neuron_name in ['neuron_1', 'neuron_2', 'neuron_3']:
+                updated_neuron_weights = []
+                for index in range(len(self.parameters['layer_1'][neuron_name]['weights'])):
+                    current_weight = self.parameters['layer_1'][neuron_name]['weights'][index]
+                    weight_gradient = gradients['layer_1'][neuron_name]['weights'][index]
+                    updated_weight = current_weight - self.LEARNING_RATE * weight_gradient
+                    updated_neuron_weights.append(updated_weight)
+                current_neuron_base = self.parameters['layer_1'][neuron_name]['base']
+                base_gradient = gradients['layer_1'][neuron_name]['base']
+                updated_base = current_neuron_base - self.LEARNING_RATE * base_gradient
+                updated_parameters['layer_1'][neuron_name] = {
+                    'weights': updated_neuron_weights,
+                    'base': updated_base
+                }
 
-                 output_layer_weights = []   
-                 for index in range(len(self.parameters['output_layer']['weights'])):
-                     current_weight = self.parameters['output_layer']['weights'][index]
-                     weight_gradient = gradients['output_layer']['weights'][index]
-                     updated_weight = current_weight - self.LEARNING_RATE * weight_gradient
-                     output_layer_weights.append(updated_weight) # todo: please verify is this code works
+            output_layer_weights = []
+            for index in range(len(self.parameters['output_layer']['weights'])):
+                current_weight = self.parameters['output_layer']['weights'][index]
+                weight_gradient = gradients['output_layer']['weights'][index]
+                updated_weight = current_weight - self.LEARNING_RATE * weight_gradient
+                output_layer_weights.append(updated_weight) # todo: please verify is this code works
 
-                 current_base = self.parameters['output_layer']['base']
-                 base_gradient = gradients['output_layer']['base']
-                 updated_base = current_base - self.LEARNING_RATE * base_gradient
-                 updated_parameters['output_layer'] = {
-                     'weights': output_layer_weights,
-                     'base': updated_base
-                 }
+            current_base = self.parameters['output_layer']['base']
+            base_gradient = gradients['output_layer']['base']
+            updated_base = current_base - self.LEARNING_RATE * base_gradient
+            updated_parameters['output_layer'] = {
+                'weights': output_layer_weights,
+                'base': updated_base
+            }
 
-                 self.parameters = updated_parameters   
-                 if (step == 1 or step % 20 == 0):
-                     current_loss = self.cost_function(self.parameters, self.training_inputs, self.training_labels)
-                     print(f"Step {step}: Log Loss = {current_loss}")       
+            self.parameters = updated_parameters
+            if (step == 1 or step % 20 == 0):
+                current_loss = self.cost_function(self.parameters, self.training_inputs, self.training_labels)
+                print(f"Step {step}: Log Loss = {current_loss}")
 
         return 12
 
