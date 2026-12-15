@@ -23,9 +23,13 @@ build-backend = "hatchling.build"
 [tool.hatch.build.targets.wheel]
 packages = ["src/ml_playground"]
 
+[tool.uv]
+# To fetch a new dependency, use UV_OFFLINE=false uv add <package>.
+offline = true
+
 [tool.poe.tasks]
 # Change only this path when you switch to a different exercise.
-start = "python exercises/logistic_regression/digit_classification.py"
+start = "python exercises/neural_networks/digit_classification.py"
 predict = "python exercises/logistic_regression/digit_predict.py"
 format = "ruff format ."
 format-check = "ruff format --check ."
