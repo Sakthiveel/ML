@@ -29,7 +29,7 @@ offline = true
 
 [tool.poe.tasks]
 # Change only this path when you switch to a different exercise.
-start = "python exercises/neural_networks/digit_classification.py"
+start = "python exercises/neural_networks/digit_classification_numpy.py"
 predict = "python exercises/logistic_regression/digit_predict.py"
 format = "ruff format ."
 format-check = "ruff format --check ."
